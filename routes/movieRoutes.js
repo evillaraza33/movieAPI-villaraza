@@ -1,4 +1,5 @@
 const express = require('express');
+// ✅ Import controller functions — ADD likeComment HERE!
 const {
   addMovie,
   getMovies,
@@ -6,24 +7,39 @@ const {
   updateMovie,      
   deleteMovie,      
   addComment,       
-  getComments       
+  getComments,
+  toggleCommentsLock,
+  deleteComment,
+  toggleCommentVisibility,
+  likeComment,
+  likeMovie 
 } = require('../controllers/movieController');
-const authenticate = require('../middleware/authMiddleware');
-const isAdmin = require('../middleware/adminMiddleware');
+
+// ✅ Import middleware
+const { authenticate, isAdmin } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-// Existing routes
+// Routes
 router.post('/addMovie', authenticate, isAdmin, addMovie);
 router.get('/getMovies', authenticate, getMovies);
 router.get('/getMovie/:id', authenticate, getMovieById);
-
-// ✅ NEW Admin routes
 router.patch('/updateMovie/:id', authenticate, isAdmin, updateMovie);
 router.delete('/deleteMovie/:id', authenticate, isAdmin, deleteMovie);
 
-// ✅ NEW Comment routes — ANY authenticated user
+// ✅ NEW Admin Comment Routes
+router.patch('/toggleCommentsLock/:id', authenticate, isAdmin, toggleCommentsLock);
+router.patch('/deleteComment/:movieId/:commentIndex', authenticate, isAdmin, deleteComment);
+router.patch('/toggleCommentVisibility/:movieId/:commentIndex', authenticate, isAdmin, toggleCommentVisibility);
+
+// Comment routes
 router.patch('/addComment/:id', authenticate, addComment);
 router.get('/getComments/:id', authenticate, getComments);
+
+// ❤️ Like Comment
+router.patch('/likeComment/:movieId/:commentIndex', authenticate, likeComment);
+
+// ❤️ Like MOVIE
+router.patch('/likeMovie/:id', authenticate, likeMovie);
 
 module.exports = router;
